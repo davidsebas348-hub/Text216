@@ -1,85 +1,73 @@
--- ======================
--- DUPLICADOR DE SPEED
--- ======================
-if not game:IsLoaded() then game.Loaded:Wait() end
+repeat task.wait() until game:IsLoaded()
 
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 
-local speedName = "Speed"
-
-local function duplicateTool(num)
-    local backpack = player:WaitForChild("Backpack")
-    local character = player.Character or player.CharacterAdded:Wait()
-    local humanoid = character:WaitForChild("Humanoid")
-
-    local original = backpack:FindFirstChild(speedName)
-    if not original then return end
-
-    for i = 1, num do
-        local clone = original:Clone()
-        clone.Parent = backpack
-        humanoid:EquipTool(clone)
-        task.wait(0.1)
-        clone:Activate()
-        task.wait(0.1)
-        clone:Destroy()
-    end
+-- =========================
+-- Evitar duplicado con nombre único
+-- =========================
+if _G.GearActivatorGUI_2 then
+    _G.GearActivatorGUI_2:Destroy()
+    _G.GearActivatorGUI_2 = nil
+    return
 end
 
--- GUI
-local PlayerGui = player:WaitForChild("PlayerGui")
-local screenGui = Instance.new("ScreenGui", PlayerGui)
-screenGui.Name = "SpeedDuplicatorGUI"
-screenGui.ResetOnSpawn = false
+-- Crear ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "GearActivatorGUI_2" -- nombre único
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+_G.GearActivatorGUI_2 = gui
 
-local mainFrame = Instance.new("Frame", screenGui)
-mainFrame.Size = UDim2.new(0, 250, 0, 120)
-mainFrame.Position = UDim2.new(0.5, -125, 0.5, -60)
-mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-mainFrame.BorderSizePixel = 0
-mainFrame.Active = true
-mainFrame.Draggable = true
+-- Crear Frame principal
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 120)
+frame.Position = UDim2.new(0.5, -125, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+frame.Active = true
+frame.Draggable = true
 
-local title = Instance.new("TextLabel", mainFrame)
-title.Size = UDim2.new(1, 0, 0, 30)
-title.Position = UDim2.new(0, 0, 0, 0)
-title.Text = "Speed Duplicator"
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.Font = Enum.Font.GothamBold
-title.TextScaled = true
-title.BackgroundTransparency = 1
+-- Texto de instrucción
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1, -20, 0, 30)
+label.Position = UDim2.new(0, 10, 0, 10)
+label.Text = "SPEED (1 = 10)"
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.BackgroundTransparency = 1
+label.TextScaled = true
+label.Parent = frame
 
-local textBox = Instance.new("TextBox", mainFrame)
-textBox.Size = UDim2.new(0, 200, 0, 30)
-textBox.Position = UDim2.new(0, 25, 0, 40)
-textBox.PlaceholderText = "Cantidad de Speed"
-textBox.Text = "1"
-textBox.ClearTextOnFocus = false
-textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-textBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-textBox.Font = Enum.Font.Gotham
-textBox.TextScaled = true
-textBox.BorderSizePixel = 0
+-- TextBox para ingresar número
+local textbox = Instance.new("TextBox")
+textbox.Size = UDim2.new(1, -20, 0, 30)
+textbox.Position = UDim2.new(0, 10, 0, 45)
+textbox.PlaceholderText = "1 = 10"
+textbox.Text = ""
+textbox.ClearTextOnFocus = false
+textbox.TextColor3 = Color3.fromRGB(0, 0, 0)
+textbox.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+textbox.Parent = frame
 
-local activateButton = Instance.new("TextButton", mainFrame)
-activateButton.Size = UDim2.new(0, 200, 0, 30)
-activateButton.Position = UDim2.new(0, 25, 0, 80)
-activateButton.Text = "Activar"
-activateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-activateButton.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-activateButton.Font = Enum.Font.GothamBold
-activateButton.TextScaled = true
-activateButton.BorderSizePixel = 0
+-- Botón para ejecutar
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, -20, 0, 30)
+button.Position = UDim2.new(0, 10, 0, 80)
+button.Text = "Activar"
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+button.Parent = frame
 
-activateButton.MouseButton1Click:Connect(function()
-    local num = tonumber(textBox.Text) or 1
-    if num > 0 then
-        duplicateTool(num)
+-- Función al presionar el botón
+button.MouseButton1Click:Connect(function()
+    local value = tonumber(textbox.Text)
+    if value then
+        for i = 1, value do
+            local args = {[1] = "Speed"}
+            game:GetService("ReplicatedStorage").ActivateGear:FireServer(unpack(args))
+        end
+    else
+        warn("Ingresa un número válido")
     end
-end)
-
--- Reaparecer si mueres
-player.CharacterAdded:Connect(function()
-    task.wait(1)
 end)
